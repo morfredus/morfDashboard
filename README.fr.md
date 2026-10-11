@@ -2,7 +2,7 @@
 
 *Lire dans une autre langue : [English](README.md) · **Français** (ce document).*
 
-[![Version](https://img.shields.io/badge/version-1.16.13-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.17.0-blue)](CHANGELOG.md)
 
 ![Plateforme](https://img.shields.io/badge/Plateforme-Raspberry%20Pi-C51A4A?logo=raspberrypi)
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
@@ -204,7 +204,9 @@ service. Un petit outil en ligne de commande, strictement local (aucun réseau) 
 python3 screenctl.py off      # forçage éteint (écran volontairement noir)
 python3 screenctl.py on       # forçage allumé (reste à pleine lumière)
 python3 screenctl.py auto     # rend la main à la gestion automatique
-python3 screenctl.py status   # affiche le mode courant
+python3 screenctl.py status   # affiche le mode courant et les niveaux
+python3 screenctl.py active 80   # luminosité (%) en présence
+python3 screenctl.py standby 10  # luminosité (%) en veille
 ```
 
 Le mode (`auto` / `on` / `off`) est écrit dans un fichier d'état sous

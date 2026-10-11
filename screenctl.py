@@ -6,7 +6,9 @@ Commande manuelle du rétroéclairage de morfDashboard.
     screenctl.py on       forçage allumé (l'écran reste à pleine lumière)
     screenctl.py off      forçage éteint (écran volontairement noir)
     screenctl.py auto     rend la main à la gestion automatique (présence/veille)
-    screenctl.py status   affiche le mode courant
+    screenctl.py active N    luminosité (%) en présence, 0-100
+    screenctl.py standby N   luminosité (%) en veille, 0-100
+    screenctl.py status   affiche le mode courant et les niveaux
 
 Écrit une seule ligne (auto|on|off) dans le fichier d'état partagé avec le
 service (voir backlight_control.py + config.BACKLIGHT_STATE_FILE). Le service
@@ -20,8 +22,12 @@ que « on » ou « auto » n'a pas été demandé, y compris après un redémarr
 
 import sys
 
-from config import BACKLIGHT_STATE_FILE, BL_ACTIVE, BL_STANDBY, BL_OFF
+from config import BACKLIGHT_STATE_FILE, BL_OFF
 from backlight_control import (
+    LEVELS_FILE,
+    LEVEL_NAMES,
+    read_levels,
+    set_level,
     read_mode,
     set_mode,
     MODE_AUTO,
@@ -30,30 +36,52 @@ from backlight_control import (
     VALID_MODES,
 )
 
-USAGE = "usage : screenctl.py {on|off|auto|status}"
+USAGE = "usage : screenctl.py {on|off|auto|status|active N|standby N}"
 
-# Description lisible de chaque mode, avec le niveau concret associé.
-_DESCRIPTIONS = {
-    MODE_AUTO: f"gestion automatique (présence {BL_ACTIVE}% / veille {BL_STANDBY}%)",
-    MODE_ON: f"forçage allumé ({BL_ACTIVE}%)",
-    MODE_OFF: f"forçage éteint ({BL_OFF}%)",
-}
+def _describe(mode):
+    """Description lisible d'un mode, avec les niveaux courants."""
+    active, standby = read_levels()
+    return {
+        MODE_AUTO: f"gestion automatique (présence {active}% / veille {standby}%)",
+        MODE_ON: f"forçage allumé ({active}%)",
+        MODE_OFF: f"forçage éteint ({BL_OFF}%)",
+    }[mode]
 
 
 def _print_status():
-    """Affiche le mode courant et l'emplacement du fichier d'état."""
+    """Affiche le mode courant et l'emplacement des fichiers d'état."""
     mode = read_mode()
-    print(f"mode : {mode} - {_DESCRIPTIONS[mode]}")
+    print(f"mode : {mode} - {_describe(mode)}")
     print(f"état : {BACKLIGHT_STATE_FILE}")
+    print(f"niveaux : {LEVELS_FILE}")
 
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if len(argv) != 1:
+    if len(argv) not in (1, 2):
         print(USAGE, file=sys.stderr)
         return 2
 
     action = argv[0].strip().lower()
+
+    if action in LEVEL_NAMES:
+        try:
+            if len(argv) != 2:
+                raise ValueError("pourcentage manquant")
+            set_level(action, int(argv[1].strip().rstrip("%")))
+        except ValueError as exc:
+            print(exc, USAGE, sep="\n", file=sys.stderr)
+            return 2
+        except OSError as exc:
+            print(f"Impossible d'écrire les niveaux ({LEVELS_FILE}) : {exc}",
+                  file=sys.stderr)
+            return 1
+        _print_status()
+        return 0
+
+    if len(argv) != 1:
+        print(USAGE, file=sys.stderr)
+        return 2
 
     if action == "status":
         _print_status()
@@ -78,7 +106,7 @@ def main(argv=None):
               file=sys.stderr)
         return 1
 
-    print(f"mode : {action} - {_DESCRIPTIONS[action]}")
+    print(f"mode : {action} - {_describe(action)}")
     return 0
 
 

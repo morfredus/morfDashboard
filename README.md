@@ -2,7 +2,7 @@
 
 *Read in another language: **English** (this document) · [Français](README.fr.md).*
 
-[![Version](https://img.shields.io/badge/version-1.16.13-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.17.0-blue)](CHANGELOG.md)
 
 ![Platform](https://img.shields.io/badge/Platform-Raspberry%20Pi-C51A4A?logo=raspberrypi)
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
@@ -175,7 +175,9 @@ service. A small, strictly local command-line tool (no network):
 python3 screenctl.py off      # force off (screen deliberately dark)
 python3 screenctl.py on       # force on (stays at full brightness)
 python3 screenctl.py auto     # hand back to automatic management
-python3 screenctl.py status   # show the current mode
+python3 screenctl.py status   # show the current mode and levels
+python3 screenctl.py active 80   # brightness (%) when present
+python3 screenctl.py standby 10  # brightness (%) on standby
 ```
 
 The mode (`auto` / `on` / `off`) is written to a state file under

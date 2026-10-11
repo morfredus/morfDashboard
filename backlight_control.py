@@ -19,9 +19,15 @@ Robuste par construction : toute erreur de lecture retombe sur « auto », pour
 qu'un fichier absent, vide ou corrompu ne laisse jamais l'écran coincé éteint.
 """
 
+import json
 import os
 
 from config import BL_ACTIVE, BL_STANDBY, BL_OFF, BACKLIGHT_STATE_FILE
+
+# Niveaux (%) réglables à chaud : surcharge persistante de BL_ACTIVE/BL_STANDBY,
+# stockée à côté du fichier d'état (JSON : {"active": 80, "standby": 10}).
+LEVELS_FILE = BACKLIGHT_STATE_FILE.with_name("backlight.levels.json")
+LEVEL_NAMES = ("active", "standby")
 
 # Les trois modes de forçage. « auto » est le comportement historique.
 MODE_AUTO = "auto"
@@ -66,6 +72,39 @@ def set_mode(mode, path=BACKLIGHT_STATE_FILE):
     os.replace(tmp, path)
 
 
+def read_levels(path=None):
+    """Retourne (actif, veille) en %, surcharge du fichier sinon défauts config.
+
+    Ne lève jamais : fichier absent/corrompu ou valeur hors 0-100 -> défaut.
+    """
+    path = path or LEVELS_FILE
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    out = []
+    for name, default in zip(LEVEL_NAMES, (BL_ACTIVE, BL_STANDBY)):
+        v = data.get(name) if isinstance(data, dict) else None
+        ok = isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 100
+        out.append(v if ok else default)
+    return tuple(out)
+
+
+def set_level(name, value, path=None):
+    """Persiste un niveau (0-100). ValueError si nom ou valeur invalide."""
+    path = path or LEVELS_FILE
+    if name not in LEVEL_NAMES:
+        raise ValueError(f"niveau inconnu : {name!r}")
+    if not 0 <= value <= 100:
+        raise ValueError(f"pourcentage hors 0-100 : {value}")
+    levels = dict(zip(LEVEL_NAMES, read_levels(path)))
+    levels[name] = value
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")  # atomique, comme set_mode
+    tmp.write_text(json.dumps(levels) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def effective_backlight(asleep, mode=None):
     """Niveau de rétroéclairage (0-100) résultant du mode et de l'état de veille.
 
@@ -78,8 +117,9 @@ def effective_backlight(asleep, mode=None):
     """
     if mode is None:
         mode = read_mode()
+    active, standby = read_levels()
     if mode == MODE_OFF:
         return BL_OFF
     if mode == MODE_ON:
-        return BL_ACTIVE
-    return BL_STANDBY if asleep else BL_ACTIVE
+        return active
+    return standby if asleep else active

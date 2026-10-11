@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and the project follows [Semantic Versioning](https://semver.org/) (the `VERSION`
 file at the repository root).
 
+## [1.17.0] - 2026-10-11
+
+### Added
+
+- `screenctl.py active N` and `screenctl.py standby N`: set the backlight level (0-100 %) used when
+  present and when on standby. Persisted in `backlight.levels.json` next to `backlight.state`,
+  read on every loop turn (no restart); `config.BL_ACTIVE` / `BL_STANDBY` stay the defaults.
+
 ## [1.16.13] - 2026-10-10
 
 ### Changed

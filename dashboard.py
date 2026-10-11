@@ -19,7 +19,7 @@ import power_button
 import power_action
 import shutdown_notice
 from alert_notifier import AlertNotifier
-from backlight_control import read_mode, effective_backlight
+from backlight_control import read_mode, read_levels, effective_backlight
 from config import (
     UPDATE_INTERVAL,
     SCREENSAVER_ENABLED,
@@ -28,7 +28,6 @@ from config import (
     BEACON_PORT,
     BEACON_ANNOUNCE,
     BEACON_STATUS_PORT,
-    BL_ACTIVE,
 )
 
 
@@ -90,7 +89,7 @@ def main():
             action = power_action.pending()
             if action is not None:
                 lcd.display_image(shutdown_notice.render(action))
-                set_backlight(BL_ACTIVE)
+                set_backlight(read_levels()[0])
                 power_action.mark_displayed()
                 time.sleep(0.4)
                 continue
