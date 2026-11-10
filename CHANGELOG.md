@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and the project follows [Semantic Versioning](https://semver.org/) (the `VERSION`
 file at the repository root).
 
+## [1.17.1] - 2026-11-10
+
+### Added
+
+- `.github/FUNDING.yml` (GitHub Sponsors button).
+
 ## [1.17.0] - 2026-10-11
 
 ### Added
