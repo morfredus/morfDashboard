@@ -330,11 +330,6 @@ SERVICE_LABELS = {
 # MeteoHub tourne sur un ESP32 : on ne peut pas l'interroger avec
 # « systemctl », on teste donc l'accès à son serveur web.
 NETWORK_SERVICES = {
-#    "gatewaylab": {
-#        "host": "gatewaylab.local",  # nom mDNS ou IP fixe de l'ESP32
-#        "port": 80,
-#        "timeout": 1.0,            # secondes ; borne le temps d'attente si hors ligne
-#    },
 #    "meteohub": {
 #        "host": "meteohub.local",  # nom mDNS ou IP fixe de l'ESP32
 #        "port": 80,
@@ -377,7 +372,6 @@ BEACON_STATUS_PORT = 8791
 BEACON_APPS = {
     #"ComponentHub": "ComponentHub",
     #"SiteWatch":    "SiteWatch",
-    # "GatewayLab": "GatewayLab",
     # "MonOutil":   "Mon outil",
 }
 

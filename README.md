@@ -2,7 +2,7 @@
 
 *Read in another language: **English** (this document) · [Français](README.fr.md).*
 
-[![Version](https://img.shields.io/badge/version-1.17.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.17.2-blue)](CHANGELOG.md)
 
 ![Platform](https://img.shields.io/badge/Platform-Raspberry%20Pi-C51A4A?logo=raspberrypi)
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
@@ -37,7 +37,7 @@ no main screen.
     │ ● Load 0.15 0.22 0.30   4 %          │   1/5/15 min averages + % of cores
     ├────────────────────────────────────┤
     │ DashBoard       ● ComponentH.   ●    │   systemd services (left) +
-    │ GatewayLab      ● SiteWatch     ●    │   desktop apps via morfBeacon
+    │ morfSync        ● SiteWatch     ●    │   desktop apps via morfBeacon
     │ MeteoHub        ●                    │   (right) - up to 6, names abbreviated
     └────────────────────────────────────┘
 
@@ -91,7 +91,6 @@ the **value** the displayed label:
 ``` python
 SERVICE_LABELS = {
     "dashboard":  "DashBoard",     # local systemd service (systemctl is-active)
-    "gatewaylab": "GatewayLab",    # ESP32 (network probe)
     "meteohub":   "MeteoHub",      # ESP32 (network probe)
 }
 ```
