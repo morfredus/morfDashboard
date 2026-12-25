@@ -123,10 +123,15 @@ class Beacon:
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
-                if self.path.rstrip("/") in ("", "/status"):
-                    body = beacon._status().encode("utf-8")
+                path = self.path.rstrip("/")
+                if path in ("", "/status", "/healthz"):
+                    # /healthz : contrat du parc (morfUpdate l'interroge apres une
+                    # mise a jour). Repondre suffit, le corps est minimal.
+                    health = path == "/healthz"
+                    body = b"ok" if health else beacon._status().encode("utf-8")
                     self.send_response(200)
-                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.send_header("Content-Type", "text/plain; charset=utf-8" if health
+                                     else "application/json; charset=utf-8")
                     self.send_header("Content-Length", str(len(body)))
                     self.end_headers()
                     self.wfile.write(body)

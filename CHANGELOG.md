@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and the project follows [Semantic Versioning](https://semver.org/) (the `VERSION`
 file at the repository root).
 
+## [1.17.3] - 2026-12-25
+
+### Fixed
+
+- `GET /healthz` answered 404: a successful update was reported with a failing health check.
+
 ## [1.17.2] - 2026-12-18
 
 ### Removed
